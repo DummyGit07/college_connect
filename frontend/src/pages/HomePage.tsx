@@ -25,25 +25,27 @@ import { FilterBar } from '../components/feed/FilterBar';
 import { PostCard } from '../components/feed/PostCard';
 import { CreatePostSheet } from '../components/feed/CreatePostSheet';
 import { CommentsSheet } from '../components/feed/CommentsSheet';
+import { Card } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 
 function FeedSkeletonCard() {
   return (
-    <div className="animate-pulse rounded-2xl border border-zinc-200/90 bg-white p-4 dark:border-white/10 dark:bg-[#191c24]">
+    <Card className="animate-pulse p-4">
       <div className="flex items-center justify-between">
-        <div className="h-3.5 w-36 rounded-full bg-zinc-200 dark:bg-white/10" />
-        <div className="h-5 w-16 rounded-full bg-zinc-200 dark:bg-white/10" />
+        <div className="h-3.5 w-36 rounded-base bg-muted-foreground/20" />
+        <div className="h-5 w-16 rounded-base bg-muted-foreground/20" />
       </div>
       <div className="mt-3.5 space-y-2">
-        <div className="h-3.5 w-full rounded bg-zinc-200 dark:bg-white/10" />
-        <div className="h-3.5 w-5/6 rounded bg-zinc-200 dark:bg-white/10" />
-        <div className="h-3.5 w-2/3 rounded bg-zinc-200 dark:bg-white/10" />
+        <div className="h-3.5 w-full rounded bg-muted-foreground/20" />
+        <div className="h-3.5 w-5/6 rounded bg-muted-foreground/20" />
+        <div className="h-3.5 w-2/3 rounded bg-muted-foreground/20" />
       </div>
       <div className="mt-4 flex items-center gap-3">
-        <div className="h-7 w-14 rounded-full bg-zinc-200 dark:bg-white/10" />
-        <div className="h-7 w-14 rounded-full bg-zinc-200 dark:bg-white/10" />
-        <div className="h-7 w-14 rounded-full bg-zinc-200 dark:bg-white/10" />
+        <div className="h-7 w-14 rounded-base bg-muted-foreground/20" />
+        <div className="h-7 w-14 rounded-base bg-muted-foreground/20" />
+        <div className="h-7 w-14 rounded-base bg-muted-foreground/20" />
       </div>
-    </div>
+    </Card>
   );
 }
 
@@ -540,7 +542,7 @@ export function HomePage() {
   };
 
   return (
-    <div className="min-h-dvh bg-[#eef1f6] text-zinc-900 dark:bg-[#111318] dark:text-zinc-100">
+    <div className="min-h-dvh bg-background text-foreground">
       <Navbar />
 
       {/* Main Shell */}
@@ -548,69 +550,68 @@ export function HomePage() {
         {/* Desktop Left Rail (4 items) */}
         <aside className="hidden lg:block lg:w-60 lg:shrink-0">
           <div className="sticky top-20 space-y-4">
-            <nav
-              aria-label="Primary navigation"
-              className="space-y-1.5 rounded-2xl border border-zinc-200/90 bg-white p-2 dark:border-white/10 dark:bg-[#191c24]"
-            >
-              <button
-                type="button"
-                onClick={scrollToTop}
-                className="flex w-full items-center gap-3 rounded-xl bg-violet-500/12 px-3 py-2.5 text-sm font-medium text-violet-600 dark:bg-violet-500/15 dark:text-violet-400"
-              >
-                <Home className="h-4 w-4" />
-                <span>Feed</span>
-              </button>
+            <Card className="p-2">
+              <nav aria-label="Primary navigation" className="space-y-1.5">
+                <button
+                  type="button"
+                  onClick={scrollToTop}
+                  className="flex w-full cursor-pointer items-center gap-3 rounded-base border-2 border-border bg-[#ffdc58] px-3 py-2.5 text-sm font-bold text-black shadow-shadow-sm"
+                >
+                  <Home className="h-4 w-4" />
+                  <span>Feed</span>
+                </button>
 
-              <button
-                type="button"
-                onClick={() => setIsCreateOpen(true)}
-                className="flex w-full items-center gap-3 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-3 py-2.5 text-sm font-medium text-white shadow-sm shadow-violet-600/25 transition hover:brightness-110"
-              >
-                <PlusSquare className="h-4 w-4" />
-                <span>Yapp</span>
-              </button>
+                <Button
+                  type="button"
+                  onClick={() => setIsCreateOpen(true)}
+                  className="w-full justify-start gap-3 px-3 py-2.5"
+                >
+                  <PlusSquare className="h-4 w-4" />
+                  <span>Yapp</span>
+                </Button>
 
-              <button
-                type="button"
-                disabled
-                title="Personal chat coming soon"
-                className="flex w-full cursor-not-allowed items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium text-zinc-400 opacity-60 dark:text-zinc-500"
-              >
-                <span className="flex items-center gap-3">
-                  <MessageCircle className="h-4 w-4" />
-                  <span>DMs</span>
-                </span>
-                <span className="h-1.5 w-1.5 rounded-full bg-zinc-400 dark:bg-zinc-600" />
-              </button>
+                <button
+                  type="button"
+                  disabled
+                  title="Personal chat coming soon"
+                  className="flex w-full cursor-not-allowed items-center justify-between rounded-base border-2 border-transparent px-3 py-2.5 text-sm font-bold text-muted-foreground opacity-60"
+                >
+                  <span className="flex items-center gap-3">
+                    <MessageCircle className="h-4 w-4" />
+                    <span>DMs</span>
+                  </span>
+                  <span className="h-2 w-2 rounded-full bg-muted-foreground" />
+                </button>
 
-              <button
-                type="button"
-                onClick={() => navigate('/profile')}
-                className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-zinc-700 transition hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-[#222631] cursor-pointer"
-              >
-                <User className="h-4 w-4" />
-                <span>Main Character</span>
-              </button>
-            </nav>
+                <button
+                  type="button"
+                  onClick={() => navigate('/profile')}
+                  className="flex w-full cursor-pointer items-center gap-3 rounded-base border-2 border-transparent px-3 py-2.5 text-sm font-bold text-foreground transition hover:border-border hover:bg-background"
+                >
+                  <User className="h-4 w-4" />
+                  <span>Main Character</span>
+                </button>
+              </nav>
+            </Card>
 
             {/* Quick Campus & Role Card */}
-            <div className="rounded-2xl border border-zinc-200/90 bg-white p-3.5 dark:border-white/10 dark:bg-[#191c24]">
+            <Card className="p-3.5">
               <div className="flex items-center justify-between gap-2">
-                <p className="truncate text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                <p className="truncate text-xs font-extrabold text-foreground">
                   @{user.user_id || 'student'}
                 </p>
-                <span className="inline-flex items-center gap-1 rounded-full bg-zinc-100 px-2 py-0.5 text-[11px] font-medium capitalize text-zinc-700 dark:bg-[#111318] dark:text-zinc-300">
-                  <ShieldCheck className="h-3 w-3 text-violet-500" />
+                <span className="inline-flex items-center gap-1 rounded-base border-2 border-border bg-background px-2 py-0.5 text-[11px] font-bold capitalize text-foreground">
+                  <ShieldCheck className="h-3 w-3 text-main" />
                   {user.role}
                 </span>
               </div>
               {user.campus && (
-                <div className="mt-2 flex items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400">
-                  <MapPin className="h-3.5 w-3.5 shrink-0 text-violet-500" />
+                <div className="mt-2 flex items-center gap-1.5 text-xs font-bold text-muted-foreground">
+                  <MapPin className="h-3.5 w-3.5 shrink-0 text-main" />
                   <span className="truncate">{user.campus} Campus</span>
                 </div>
               )}
-            </div>
+            </Card>
           </div>
         </aside>
 
@@ -631,20 +632,16 @@ export function HomePage() {
 
             {/* Floating New Posts Pill */}
             {pendingNewPosts.length > 0 && (
-              <div className="sticky top-16 z-20 flex justify-center">
-                <button
-                  type="button"
-                  onClick={handleShowPendingPosts}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-violet-600 to-indigo-600 px-3.5 py-1.5 text-xs font-medium text-white shadow-sm shadow-violet-600/25 transition hover:brightness-110"
-                >
+              <div className="sticky top-20 z-20 flex justify-center">
+                <Button type="button" size="sm" onClick={handleShowPendingPosts}>
                   <ArrowUp className="h-3.5 w-3.5" />
                   <span>New posts · Tap to show ({pendingNewPosts.length})</span>
-                </button>
+                </Button>
               </div>
             )}
 
             {/* Subtle Meta Row */}
-            <div className="flex items-center justify-between px-1 text-xs text-zinc-500 dark:text-zinc-400">
+            <div className="flex items-center justify-between px-1 text-xs font-bold text-muted-foreground">
               <span>Posts auto-expire in 7d</span>
               <button
                 type="button"
@@ -652,7 +649,7 @@ export function HomePage() {
                 disabled={refreshing || loadingInitial}
                 title="Refresh feed"
                 aria-label="Refresh feed"
-                className="inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs font-medium text-zinc-600 transition-colors hover:bg-zinc-200/70 hover:text-zinc-900 disabled:opacity-50 dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-zinc-100"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-base border-2 border-transparent px-2 py-1 text-xs font-bold text-muted-foreground transition-colors hover:border-border hover:bg-secondary-background hover:text-foreground disabled:opacity-50"
               >
                 <RotateCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />
                 <span>Refresh</span>
@@ -660,16 +657,16 @@ export function HomePage() {
             </div>
 
             {error && (
-              <div className="rounded-2xl border border-red-200 bg-white p-4 text-sm text-red-600 dark:border-red-900/50 dark:bg-[#191c24] dark:text-red-400">
+              <Card className="bg-rose-300 p-4 text-sm font-bold text-black">
                 <p>{error}</p>
                 <button
                   type="button"
                   onClick={handleRefresh}
-                  className="mt-2 text-xs font-medium underline underline-offset-2"
+                  className="mt-2 cursor-pointer text-xs font-black underline underline-offset-2"
                 >
                   Try again
                 </button>
-              </div>
+              </Card>
             )}
 
             {loadingInitial ? (
@@ -679,24 +676,25 @@ export function HomePage() {
                 <FeedSkeletonCard />
               </div>
             ) : posts.length === 0 ? (
-              <div className="rounded-2xl border border-zinc-200/90 bg-white px-6 py-12 text-center dark:border-white/10 dark:bg-[#191c24]">
-                <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+              <Card className="px-6 py-12 text-center">
+                <p className="text-sm font-extrabold text-foreground">
                   No posts yet
                 </p>
-                <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+                <p className="mt-1 text-xs font-medium text-muted-foreground">
                   {campus || tag
                     ? 'Try clearing your filters or be the first to post here.'
                     : 'Be the first to share something with your campus.'}
                 </p>
-                <button
+                <Button
                   type="button"
+                  size="sm"
                   onClick={() => setIsCreateOpen(true)}
-                  className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-violet-600 to-indigo-600 px-4 py-2 text-xs font-medium text-white shadow-sm shadow-violet-600/25 transition hover:brightness-110"
+                  className="mt-4"
                 >
                   <PlusSquare className="h-3.5 w-3.5" />
                   <span>Create Post</span>
-                </button>
-              </div>
+                </Button>
+              </Card>
             ) : (
               <div className="space-y-3">
                 {posts.map((post) => (
@@ -716,7 +714,7 @@ export function HomePage() {
             {/* Infinite scroll sentinel */}
             <div ref={sentinelRef} className="flex justify-center py-4">
               {loadingMore && (
-                <Loader2 className="h-5 w-5 animate-spin text-zinc-400 dark:text-zinc-500" />
+                <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
               )}
             </div>
           </div>
@@ -726,44 +724,44 @@ export function HomePage() {
       {/* Mobile Sticky Bottom Navigation (4 items) */}
       <nav
         aria-label="Mobile navigation"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-zinc-200/90 bg-[#eef1f6]/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden dark:border-white/10 dark:bg-[#111318]/85"
+        className="fixed inset-x-0 bottom-0 z-30 border-t-2 border-border bg-secondary-background pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
         <div className="mx-auto flex h-14 max-w-md items-center justify-around px-2">
           <button
             type="button"
             onClick={scrollToTop}
             aria-label="Home"
-            className="flex h-10 w-12 items-center justify-center rounded-xl bg-violet-500/12 text-violet-600 dark:bg-violet-500/15 dark:text-violet-400"
+            className="flex h-10 w-12 cursor-pointer items-center justify-center rounded-base border-2 border-border bg-[#ffdc58] text-black shadow-shadow-sm"
           >
             <Home className="h-5 w-5" />
           </button>
 
-          <button
+          <Button
             type="button"
+            size="sm"
             onClick={() => setIsCreateOpen(true)}
             aria-label="Create post"
-            className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-violet-600 to-indigo-600 px-4 text-xs font-semibold text-white shadow-sm shadow-violet-600/25 transition hover:brightness-110"
+            className="h-10 px-5 text-xs"
           >
-            {/* <PlusSquare className="h-4 w-4" /> */}
             <span>Yapp</span>
-          </button>
+          </Button>
 
           <button
             type="button"
             disabled
             title="Personal chat coming soon"
             aria-label="Personal chat coming soon"
-            className="relative flex h-10 w-12 cursor-not-allowed items-center justify-center rounded-xl text-zinc-400 opacity-60 dark:text-zinc-500"
+            className="relative flex h-10 w-12 cursor-not-allowed items-center justify-center rounded-base text-muted-foreground opacity-60"
           >
             <MessageCircle className="h-5 w-5" />
-            <span className="absolute top-2.5 right-3 h-1.5 w-1.5 rounded-full bg-zinc-400 dark:bg-zinc-600" />
+            <span className="absolute top-2.5 right-3 h-1.5 w-1.5 rounded-full bg-muted-foreground" />
           </button>
 
           <button
             type="button"
             onClick={() => navigate('/profile')}
             aria-label="Profile"
-            className="flex h-10 w-12 items-center justify-center rounded-xl text-zinc-600 transition hover:bg-zinc-200/70 dark:text-zinc-400 dark:hover:bg-white/10 cursor-pointer"
+            className="flex h-10 w-12 cursor-pointer items-center justify-center rounded-base border-2 border-transparent text-foreground transition hover:border-border hover:bg-background"
           >
             <User className="h-5 w-5" />
           </button>

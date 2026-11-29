@@ -10,10 +10,24 @@ import {
   MoreVertical,
   Send,
   Trash2,
-  X,
 } from 'lucide-react';
 import { api, type CommentItem, type FeedWsEvent, type PostItem } from '../../lib/api';
 import { formatIstDateTime, formatRelativeTime, getCampusBadgeClass } from './utils';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { cn } from '@/lib/utils';
 
 export interface CommentsSheetProps {
   post: PostItem | null;
@@ -72,7 +86,6 @@ function CommentsSheetContent({
 
   const [newComment, setNewComment] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [openMenuId, setOpenMenuId] = useState<number | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
   const [prevLiveEvent, setPrevLiveEvent] = useState<FeedWsEvent | null>(null);
 
@@ -157,23 +170,6 @@ function CommentsSheetContent({
     };
   }, [post.id]);
 
-  useEffect(() => {
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        if (openMenuId !== null) {
-          setOpenMenuId(null);
-          setConfirmDeleteId(null);
-        } else {
-          onClose();
-        }
-      }
-    };
-    document.addEventListener('keydown', handleEscape);
-    return () => {
-      document.removeEventListener('keydown', handleEscape);
-    };
-  }, [onClose, openMenuId]);
-
   const handleLoadMore = async () => {
     if (loadingMore || !hasMore || !nextCursor) return;
     const beforeId = Number(nextCursor);
@@ -241,7 +237,6 @@ function CommentsSheetContent({
   };
 
   const handleToggleHideComment = async (commentId: number) => {
-    setOpenMenuId(null);
     try {
       const res = await api.toggleHideComment(commentId);
       setComments((prev) =>
@@ -257,7 +252,6 @@ function CommentsSheetContent({
   };
 
   const handleDeleteComment = async (commentId: number) => {
-    setOpenMenuId(null);
     setConfirmDeleteId(null);
     try {
       await api.deleteComment(commentId);
@@ -268,75 +262,55 @@ function CommentsSheetContent({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="comments-sheet-title"
-    >
-      <div className="flex max-h-[85vh] w-full max-w-lg flex-col rounded-t-2xl border border-zinc-200/90 bg-white shadow-xl sm:rounded-2xl dark:border-white/10 dark:bg-[#191c24]">
-        {/* Header */}
-        <div className="flex shrink-0 items-center justify-between border-b border-zinc-200/90 px-4 py-3 dark:border-white/10">
-          <div className="min-w-0">
-            <h2
-              id="comments-sheet-title"
-              className="text-sm font-semibold text-zinc-900 dark:text-zinc-100"
-            >
-              Comments
-            </h2>
-            {/* <p className="truncate text-xs text-zinc-500 dark:text-zinc-400">
-              random NPC from {post.campus}
-            </p> */}
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close comments"
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent
+        aria-describedby={undefined}
+        className="flex max-h-[85vh] flex-col p-0"
+      >
+        <DialogHeader className="shrink-0">
+          <DialogTitle>Comments</DialogTitle>
+        </DialogHeader>
 
         {/* Comments List */}
         <div className="flex-1 overflow-y-auto px-4 py-3">
           {loading ? (
-            <div className="flex items-center justify-center py-10 text-zinc-400">
+            <div className="flex items-center justify-center py-10 text-muted-foreground">
               <Loader2 className="h-5 w-5 animate-spin" />
             </div>
           ) : error ? (
-            <p className="rounded-lg bg-red-500/10 px-3 py-2 text-xs text-red-500">{error}</p>
+            <p className="rounded-base border-2 border-border bg-rose-300 px-3 py-2 text-xs font-bold text-black">
+              {error}
+            </p>
           ) : comments.length === 0 ? (
-            <p className="py-10 text-center text-xs text-zinc-500 dark:text-zinc-400">
+            <p className="py-10 text-center text-xs font-bold text-muted-foreground">
               No comments yet. Be the first to reply.
             </p>
           ) : (
-            <div className="divide-y divide-zinc-100 dark:divide-zinc-800/80">
+            <div className="divide-y-2 divide-border/15">
               {comments.map((c) => {
                 const isUpvoted = c.my_vote === 1;
                 const isDownvoted = c.my_vote === -1;
-                const menuOpen = openMenuId === c.id;
                 const confirming = confirmDeleteId === c.id;
 
                 return (
                   <div
                     key={c.id}
-                    className={`py-3 first:pt-1 last:pb-1 ${c.is_hidden ? 'opacity-70' : ''}`}
+                    className={cn('py-3 first:pt-1 last:pb-1', c.is_hidden && 'opacity-70')}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <div className="flex min-w-0 flex-wrap items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400">
+                      <div className="flex min-w-0 flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
                         <HatGlasses
-                          className="h-[18px] w-[18px] shrink-0 fill-white text-zinc-900 dark:fill-transparent dark:text-white"
+                          className="h-[18px] w-[18px] shrink-0 text-foreground"
                           aria-hidden="true"
                         />
-                        <span className="font-medium text-zinc-700 dark:text-zinc-300">
+                        <span className="font-bold text-foreground">
                           Random NPC from
                         </span>
                         <span
-                          className={`rounded-md border px-1.5 py-0.5 text-[11px] font-medium ${getCampusBadgeClass(c.campus)}`}
+                          className={cn(
+                            'rounded-base border-2 border-border px-1.5 py-0.5 text-[11px] font-bold',
+                            getCampusBadgeClass(c.campus)
+                          )}
                         >
                           {c.campus || 'Campus'}
                         </span>
@@ -345,102 +319,93 @@ function CommentsSheetContent({
                           {formatRelativeTime(c.created_at)}
                         </time>
                         {c.is_hidden && (
-                          <span className="inline-flex items-center gap-1 rounded-full border border-zinc-200 bg-zinc-100 px-1.5 py-0.5 text-[10px] font-medium text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400">
+                          <span className="inline-flex items-center gap-1 rounded-base border-2 border-border bg-[#ffdc58] px-1.5 py-0.5 text-[10px] font-bold text-black">
                             <EyeOff className="h-2.5 w-2.5" />
                             Hidden
                           </span>
                         )}
                       </div>
 
-                      <div className="relative">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setOpenMenuId(menuOpen ? null : c.id);
-                            setConfirmDeleteId(null);
-                          }}
-                          aria-label="Comment options"
-                          className="inline-flex h-6 w-6 items-center justify-center rounded-full text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
-                        >
-                          <MoreVertical className="h-3.5 w-3.5" />
-                        </button>
+                      <DropdownMenu
+                        onOpenChange={(open) => {
+                          if (!open) setConfirmDeleteId(null);
+                        }}
+                      >
+                        <DropdownMenuTrigger asChild>
+                          <button
+                            type="button"
+                            aria-label="Comment options"
+                            className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-base border-2 border-transparent text-muted-foreground transition-colors hover:border-border hover:bg-background hover:text-foreground"
+                          >
+                            <MoreVertical className="h-3.5 w-3.5" />
+                          </button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          {c.is_own_comment && !isAdmin && (
+                            <DropdownMenuItem
+                              onSelect={() => handleDeleteComment(c.id)}
+                              className="text-rose-500 focus:bg-rose-500 focus:text-white"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                              Delete
+                            </DropdownMenuItem>
+                          )}
 
-                        {menuOpen && (
-                          <div className="absolute right-0 top-7 z-20 w-44 rounded-xl border border-zinc-200/90 bg-white p-1 shadow-lg dark:border-white/10 dark:bg-[#191c24]">
-                            {c.is_own_comment && !isAdmin && (
-                              <button
-                                type="button"
-                                onClick={() => handleDeleteComment(c.id)}
-                                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-medium text-red-500 transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800/80"
-                              >
-                                <Trash2 className="h-3.5 w-3.5" />
-                                Delete
-                              </button>
-                            )}
-
-                            {isAdmin && (
-                              <>
-                                <button
-                                  type="button"
-                                  onClick={() => handleToggleHideComment(c.id)}
-                                  className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800/80"
-                                >
-                                  {c.is_hidden ? (
-                                    <>
-                                      <Eye className="h-3.5 w-3.5" />
-                                      Unhide
-                                    </>
-                                  ) : (
-                                    <>
-                                      <EyeOff className="h-3.5 w-3.5" />
-                                      Hide
-                                    </>
-                                  )}
-                                </button>
-
-                                {!confirming ? (
-                                  <button
-                                    type="button"
-                                    onClick={() => setConfirmDeleteId(c.id)}
-                                    className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-medium text-red-500 transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800/80"
-                                  >
-                                    <Trash2 className="h-3.5 w-3.5" />
-                                    Delete permanently
-                                  </button>
+                          {isAdmin && (
+                            <>
+                              <DropdownMenuItem onSelect={() => handleToggleHideComment(c.id)}>
+                                {c.is_hidden ? (
+                                  <>
+                                    <Eye className="h-3.5 w-3.5" />
+                                    Unhide
+                                  </>
                                 ) : (
-                                  <button
-                                    type="button"
-                                    onClick={() => handleDeleteComment(c.id)}
-                                    className="flex w-full items-center gap-2 rounded-lg bg-red-500/10 px-2.5 py-1.5 text-left text-xs font-semibold text-red-500 transition-colors hover:bg-red-500/20"
-                                  >
-                                    <Trash2 className="h-3.5 w-3.5" />
-                                    Confirm delete?
-                                  </button>
+                                  <>
+                                    <EyeOff className="h-3.5 w-3.5" />
+                                    Hide
+                                  </>
                                 )}
-                              </>
-                            )}
+                              </DropdownMenuItem>
 
-                            {!c.is_own_comment && !isAdmin && (
-                              <button
-                                type="button"
-                                disabled
-                                className="flex w-full cursor-not-allowed items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs font-medium text-zinc-400 dark:text-zinc-500"
-                              >
-                                <span className="inline-flex items-center gap-2">
-                                  <Flag className="h-3.5 w-3.5" />
-                                  Report
-                                </span>
-                                <span className="rounded bg-zinc-100 px-1.5 py-0.5 text-[10px] text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
-                                  Soon
-                                </span>
-                              </button>
-                            )}
-                          </div>
-                        )}
-                      </div>
+                              {!confirming ? (
+                                <DropdownMenuItem
+                                  onSelect={(e) => {
+                                    e.preventDefault();
+                                    setConfirmDeleteId(c.id);
+                                  }}
+                                  className="text-rose-500 focus:bg-rose-500 focus:text-white"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                  Delete permanently
+                                </DropdownMenuItem>
+                              ) : (
+                                <DropdownMenuItem
+                                  onSelect={() => handleDeleteComment(c.id)}
+                                  className="bg-rose-500 text-white focus:bg-rose-600 focus:text-white"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                  Confirm delete?
+                                </DropdownMenuItem>
+                              )}
+                            </>
+                          )}
+
+                          {!c.is_own_comment && !isAdmin && (
+                            <DropdownMenuItem disabled className="justify-between">
+                              <span className="inline-flex items-center gap-2">
+                                <Flag className="h-3.5 w-3.5" />
+                                Report
+                              </span>
+                              <span className="rounded border border-border bg-background px-1.5 py-0.5 text-[10px]">
+                                Soon
+                              </span>
+                            </DropdownMenuItem>
+                          )}
+                        </DropdownMenuContent>
+                      </DropdownMenu>
                     </div>
 
-                    <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-zinc-900 dark:text-zinc-100">
+                    <p className="mt-1.5 whitespace-pre-wrap break-words text-sm leading-relaxed text-foreground">
                       {c.content}
                     </p>
 
@@ -450,12 +415,14 @@ function CommentsSheetContent({
                         onClick={() => handleVoteComment(c.id, 1)}
                         aria-label="Upvote comment"
                         aria-pressed={isUpvoted}
-                        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium transition-colors ${isUpvoted
-                          ? 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400'
-                          : 'text-zinc-500 hover:bg-emerald-500/10 hover:text-emerald-600 dark:text-zinc-400 dark:hover:text-emerald-400'
-                          }`}
+                        className={cn(
+                          'inline-flex cursor-pointer items-center gap-1 rounded-base border-2 px-2 py-0.5 text-xs font-bold transition-all',
+                          isUpvoted
+                            ? 'border-border bg-emerald-300 text-black shadow-shadow-sm'
+                            : 'border-transparent text-muted-foreground hover:border-border hover:bg-emerald-300/30 hover:text-foreground'
+                        )}
                       >
-                        <ArrowBigUp className={`h-3.5 w-3.5 ${isUpvoted ? 'fill-current' : ''}`} />
+                        <ArrowBigUp className={cn('h-3.5 w-3.5', isUpvoted && 'fill-current')} />
                         <span>{c.likes_count}</span>
                       </button>
 
@@ -464,13 +431,15 @@ function CommentsSheetContent({
                         onClick={() => handleVoteComment(c.id, -1)}
                         aria-label="Downvote comment"
                         aria-pressed={isDownvoted}
-                        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium transition-colors ${isDownvoted
-                          ? 'bg-red-500/12 text-red-600 dark:text-red-400'
-                          : 'text-zinc-500 hover:bg-red-500/10 hover:text-red-500 dark:text-zinc-400 dark:hover:text-red-400'
-                          }`}
+                        className={cn(
+                          'inline-flex cursor-pointer items-center gap-1 rounded-base border-2 px-2 py-0.5 text-xs font-bold transition-all',
+                          isDownvoted
+                            ? 'border-border bg-rose-400 text-black shadow-shadow-sm'
+                            : 'border-transparent text-muted-foreground hover:border-border hover:bg-rose-400/30 hover:text-foreground'
+                        )}
                       >
                         <ArrowBigDown
-                          className={`h-3.5 w-3.5 ${isDownvoted ? 'fill-current' : ''}`}
+                          className={cn('h-3.5 w-3.5', isDownvoted && 'fill-current')}
                         />
                         <span>{c.dislikes_count}</span>
                       </button>
@@ -483,15 +452,16 @@ function CommentsSheetContent({
 
           {hasMore && (
             <div className="mt-3 flex justify-center">
-              <button
+              <Button
                 type="button"
+                variant="neutral"
+                size="sm"
                 onClick={handleLoadMore}
                 disabled={loadingMore}
-                className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200/90 bg-zinc-50 px-3.5 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-100 disabled:opacity-50 dark:border-white/10 dark:bg-[#111318] dark:text-zinc-300 dark:hover:bg-[#222631]"
               >
                 {loadingMore && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                 <span>{loadingMore ? 'Loading...' : 'Load more'}</span>
-              </button>
+              </Button>
             </div>
           )}
         </div>
@@ -499,31 +469,31 @@ function CommentsSheetContent({
         {/* Sticky Bottom Input */}
         <form
           onSubmit={handleSubmit}
-          className="flex shrink-0 items-center gap-2 border-t border-zinc-200/90 px-3 py-2.5 dark:border-white/10"
+          className="flex shrink-0 items-center gap-2 border-t-2 border-border px-3 py-2.5"
         >
-          <input
+          <Input
             ref={inputRef}
             type="text"
             value={newComment}
             onChange={(e) => setNewComment(e.target.value)}
             maxLength={MAX_COMMENT_LENGTH}
             placeholder="Write an anonymous comment..."
-            className="h-9 flex-1 rounded-full border border-zinc-200 bg-zinc-50 px-3.5 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-violet-500 focus:outline-none dark:border-white/10 dark:bg-[#111318] dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-violet-500"
+            className="h-9 flex-1 text-xs"
           />
-          <button
+          <Button
             type="submit"
+            size="icon"
             disabled={submitting || !newComment.trim()}
             aria-label="Send comment"
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-sm shadow-violet-600/25 transition-opacity hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-40"
           >
             {submitting ? (
               <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
               <Send className="h-4 w-4" />
             )}
-          </button>
+          </Button>
         </form>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }

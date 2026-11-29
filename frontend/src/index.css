@@ -2,8 +2,62 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+:root {
+  --background: #f4f3ef;
+  --secondary-background: #ffffff;
+  --foreground: #111115;
+  --muted-foreground: #52525b;
+  --main: #8873ff;
+  --main-foreground: #ffffff;
+  --border: #000000;
+  --shadow-color: #000000;
+  --ring: #000000;
+  --overlay: rgba(0, 0, 0, 0.6);
+  --shadow: 4px 4px 0px 0px var(--shadow-color);
+  --shadow-sm: 2px 2px 0px 0px var(--shadow-color);
+}
+
+.dark {
+  --background: #1c1d24;
+  --secondary-background: #262732;
+  --foreground: #f4f4f6;
+  --muted-foreground: #a1a1aa;
+  --main: #8873ff;
+  --main-foreground: #ffffff;
+  --border: #000000;
+  --shadow-color: #000000;
+  --ring: #8873ff;
+  --overlay: rgba(0, 0, 0, 0.75);
+  --shadow: 4px 4px 0px 0px var(--shadow-color);
+  --shadow-sm: 2px 2px 0px 0px var(--shadow-color);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-secondary-background: var(--secondary-background);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-main: var(--main);
+  --color-main-foreground: var(--main-foreground);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --color-overlay: var(--overlay);
+
+  --radius-base: 8px;
+
+  --shadow-shadow: var(--shadow);
+  --shadow-shadow-sm: var(--shadow-sm);
+
+  --spacing-boxShadowX: 4px;
+  --spacing-boxShadowY: 4px;
+  --spacing-reverseBoxShadowX: -4px;
+  --spacing-reverseBoxShadowY: -4px;
+}
+
 @layer base {
   body {
+    background-color: var(--background);
+    color: var(--foreground);
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   }
 }

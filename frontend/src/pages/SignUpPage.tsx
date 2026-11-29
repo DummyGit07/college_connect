@@ -16,6 +16,10 @@ import { Navbar } from '../components/Navbar';
 import { useAuth } from '../context/AuthContext';
 import { api, ApiError } from '../lib/api';
 import { validateCollegeEmail } from '../lib/validation';
+import { Card } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 type Step = 1 | 2 | 3;
 
@@ -101,24 +105,26 @@ export function SignUpPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#eef1f6] text-zinc-900 dark:bg-[#111318] dark:text-zinc-100">
+    <div className="min-h-screen bg-background text-foreground">
       <Navbar />
 
       <main className="mx-auto flex max-w-sm flex-col justify-center px-4 py-16 sm:py-24">
-        <div className="rounded-2xl border border-zinc-200/90 bg-white p-6 shadow-sm sm:p-8 dark:border-white/10 dark:bg-[#191c24]">
+        <Card className="p-6 sm:p-8">
           {/* 3-step progress bar */}
           <div className="mb-6 flex items-center gap-2">
             {[1, 2, 3].map((s) => (
               <div
                 key={s}
-                className={`h-1.5 flex-1 rounded-full transition-colors ${s <= step ? 'bg-violet-600' : 'bg-zinc-200 dark:bg-white/10'
-                  }`}
+                className={cn(
+                  'h-2.5 flex-1 rounded-base border-2 border-border transition-colors',
+                  s <= step ? 'bg-main' : 'bg-background'
+                )}
               />
             ))}
           </div>
 
           {error && (
-            <div className="mb-4 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-500 dark:text-rose-400">
+            <div className="mb-4 rounded-base border-2 border-border bg-rose-300 px-3.5 py-2.5 text-xs font-bold text-black">
               {error}
             </div>
           )}
@@ -134,11 +140,11 @@ export function SignUpPage() {
                 onSubmit={handleSendOtp}
                 className="space-y-4"
               >
-                <h1 className="text-2xl font-bold tracking-tight">Create account</h1>
+                <h1 className="text-2xl font-black tracking-tight">Create account</h1>
 
                 <div className="relative">
-                  <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
-                  <input
+                  <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                  <Input
                     type="email"
                     value={email}
                     onChange={(e) => {
@@ -146,7 +152,7 @@ export function SignUpPage() {
                       setError(null);
                     }}
                     placeholder="name.id@gehu.ac.in"
-                    className="w-full rounded-xl border border-zinc-200 bg-zinc-50 py-2.5 pl-10 pr-10 text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 dark:border-white/10 dark:bg-[#111318]"
+                    className="pl-10 pr-10"
                   />
                   {email.trim().length > 0 && (
                     emailCheck.valid ? (
@@ -158,26 +164,26 @@ export function SignUpPage() {
                         <button
                           type="button"
                           aria-label="Invalid email format"
-                          className="flex items-center text-rose-400 focus:outline-none cursor-help"
+                          className="flex cursor-help items-center text-rose-500 focus:outline-none"
                         >
                           <AlertCircle className="h-4 w-4" />
                         </button>
-                        <div className="pointer-events-none absolute right-0 bottom-full z-20 mb-2 w-max max-w-[230px] rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-[11px] font-medium text-zinc-700 opacity-0 shadow-md transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100 dark:border-white/10 dark:bg-[#111318] dark:text-zinc-200">
-                          Format: name.id@gehu.ac.in  OR  name.id@geu.ac.in
+                        <div className="pointer-events-none absolute right-0 bottom-full z-20 mb-2 w-max max-w-[230px] rounded-base border-2 border-border bg-secondary-background px-2.5 py-1.5 text-[11px] font-bold text-foreground opacity-0 shadow-shadow-sm transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100">
+                          Format: name.id@gehu.ac.in OR name.id@geu.ac.in
                         </div>
                       </div>
                     )
                   )}
                 </div>
 
-                <button
+                <Button
                   type="submit"
                   disabled={!emailCheck.valid || submitting || cooldown > 0}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer"
+                  className="w-full"
                 >
                   {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
                   {cooldown > 0 ? `Wait ${cooldown}s` : 'Send OTP'}
-                </button>
+                </Button>
               </motion.form>
             )}
 
@@ -197,42 +203,42 @@ export function SignUpPage() {
                     setStep(1);
                     setError(null);
                   }}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 cursor-pointer"
+                  className="inline-flex cursor-pointer items-center gap-1 text-xs font-bold text-muted-foreground hover:text-foreground"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" />
                   {normalizedEmail}
                 </button>
 
-                <h1 className="text-2xl font-bold tracking-tight">Enter OTP</h1>
+                <h1 className="text-2xl font-black tracking-tight">Enter OTP</h1>
 
                 <div className="relative">
-                  <KeyRound className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
-                  <input
+                  <KeyRound className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                  <Input
                     type="text"
                     inputMode="numeric"
                     maxLength={6}
                     value={otp}
                     onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
                     placeholder="6-digit code"
-                    className="w-full rounded-xl border border-zinc-200 bg-zinc-50 py-2.5 pl-10 pr-4 text-center text-lg font-bold tracking-[0.4em] outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 dark:border-white/10 dark:bg-[#111318]"
+                    className="pl-10 pr-4 text-center text-lg font-black tracking-[0.4em]"
                   />
                 </div>
 
-                <button
+                <Button
                   type="submit"
                   disabled={otp.length !== 6 || submitting}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer"
+                  className="w-full"
                 >
                   {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
                   Verify
-                </button>
+                </Button>
 
                 <div className="text-center">
                   <button
                     type="button"
                     disabled={cooldown > 0 || submitting}
                     onClick={() => handleSendOtp()}
-                    className="text-xs font-medium text-violet-500 hover:text-violet-400 disabled:text-zinc-400 disabled:cursor-not-allowed cursor-pointer"
+                    className="cursor-pointer text-xs font-bold text-main underline-offset-2 hover:underline disabled:cursor-not-allowed disabled:text-muted-foreground"
                   >
                     {cooldown > 0 ? `Resend in ${cooldown}s` : 'Resend OTP'}
                   </button>
@@ -251,67 +257,67 @@ export function SignUpPage() {
                 className="space-y-3.5"
               >
                 <div className="flex items-center justify-between">
-                  <h1 className="text-2xl font-bold tracking-tight">Set password</h1>
+                  <h1 className="text-2xl font-black tracking-tight">Set password</h1>
                   <CheckCircle2 className="h-5 w-5 text-emerald-500" />
                 </div>
 
                 <div className="relative">
-                  <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
-                  <input
+                  <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                  <Input
                     type={showPassword ? 'text' : 'password'}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="New password (6+ chars)"
-                    className="w-full rounded-xl border border-zinc-200 bg-zinc-50 py-2.5 pl-10 pr-10 text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 dark:border-white/10 dark:bg-[#111318]"
+                    className="pl-10 pr-10"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-pointer"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-muted-foreground hover:text-foreground"
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </div>
 
                 <div className="relative">
-                  <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
-                  <input
+                  <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                  <Input
                     type={showPassword ? 'text' : 'password'}
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="Confirm password"
-                    className="w-full rounded-xl border border-zinc-200 bg-zinc-50 py-2.5 pl-10 pr-10 text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 dark:border-white/10 dark:bg-[#111318]"
+                    className="pl-10 pr-10"
                   />
                   {confirmPassword.length > 0 && (
                     <span className="absolute right-3 top-1/2 -translate-y-1/2">
                       {password === confirmPassword ? (
                         <CheckCircle2 className="h-4 w-4 text-emerald-500" />
                       ) : (
-                        <AlertCircle className="h-4 w-4 text-rose-400" />
+                        <AlertCircle className="h-4 w-4 text-rose-500" />
                       )}
                     </span>
                   )}
                 </div>
 
-                <button
+                <Button
                   type="submit"
                   disabled={!passwordsValid || submitting}
-                  className="mt-1 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer"
+                  className="mt-1 w-full"
                 >
                   {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
                   Create Account
-                </button>
+                </Button>
               </motion.form>
             )}
           </AnimatePresence>
 
-          <p className="mt-6 text-center text-xs text-zinc-500 dark:text-zinc-400">
+          <p className="mt-6 text-center text-xs font-medium text-muted-foreground">
             Already verified?{' '}
-            <Link to="/signin" className="font-semibold text-violet-500 hover:text-violet-400">
+            <Link to="/signin" className="font-bold text-main underline-offset-2 hover:underline">
               Sign in
             </Link>
           </p>
-        </div>
+        </Card>
       </main>
     </div>
   );

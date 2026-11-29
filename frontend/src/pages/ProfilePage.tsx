@@ -22,6 +22,11 @@ import { Navbar } from '../components/Navbar';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { api, ApiError, type AdminUserItem, type SafeProfile } from '../lib/api';
+import { Card } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { cn } from '@/lib/utils';
 
 const CAMPUSES = ['Bhimtal', 'Haldwani', 'Dehradun'] as const;
 
@@ -42,7 +47,7 @@ type SectionKey = 'general' | 'settings' | 'users';
 
 function IncognitoAvatar() {
   return (
-    <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full border border-violet-500/30 bg-violet-500/12 text-violet-600 shadow-sm dark:border-violet-400/30 dark:bg-violet-500/15 dark:text-violet-300">
+    <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-base border-2 border-border bg-main text-main-foreground shadow-shadow">
       <svg
         viewBox="0 0 24 24"
         fill="none"
@@ -332,41 +337,43 @@ export function ProfilePage() {
 
     return (
       <div className="space-y-4">
-        <div className="overflow-hidden rounded-2xl border border-zinc-200/90 bg-white shadow-sm dark:border-white/10 dark:bg-[#191c24]">
+        <Card className="overflow-hidden">
           <button
             type="button"
             aria-expanded={isStatsOpen}
             onClick={() => setOpenGeneralCard((prev) => (prev === 'stats' ? null : 'stats'))}
-            className="flex min-h-[60px] w-full items-center justify-between gap-3 px-5 py-4 text-left transition hover:bg-zinc-50 dark:hover:bg-white/[0.03] cursor-pointer"
+            className="flex min-h-[60px] w-full cursor-pointer items-center justify-between gap-3 px-5 py-4 text-left transition hover:bg-background"
           >
             <div className="min-w-0">
-              <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+              <h2 className="text-base font-extrabold text-foreground">
                 Your Character Stats:
               </h2>
               {statsPreview && (
-                <p className="mt-0.5 truncate text-xs text-zinc-500 dark:text-zinc-400">
+                <p className="mt-0.5 truncate text-xs font-medium text-muted-foreground">
                   {statsPreview}
                 </p>
               )}
             </div>
             <ChevronDown
-              className={`h-4 w-4 shrink-0 text-zinc-400 transition-transform duration-200 ${isStatsOpen ? 'rotate-180' : ''
-                }`}
+              className={cn(
+                'h-4 w-4 shrink-0 text-foreground transition-transform duration-200',
+                isStatsOpen && 'rotate-180'
+              )}
             />
           </button>
 
           {isStatsOpen && (
             <form
               onSubmit={handleSaveProfile}
-              className="border-t border-zinc-200/80 px-5 pb-5 pt-4 dark:border-white/10"
+              className="border-t-2 border-border px-5 pb-5 pt-4"
             >
               {saveError && (
-                <div className="mb-4 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-600 dark:text-rose-400">
+                <div className="mb-4 rounded-base border-2 border-border bg-rose-300 px-3.5 py-2.5 text-xs font-bold text-black">
                   {saveError}
                 </div>
               )}
               {saveMessage && (
-                <div className="mb-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-600 dark:text-emerald-400">
+                <div className="mb-4 rounded-base border-2 border-border bg-emerald-300 px-3.5 py-2.5 text-xs font-bold text-black">
                   {saveMessage}
                 </div>
               )}
@@ -374,23 +381,23 @@ export function ProfilePage() {
               <div className="space-y-4">
                 {/* Locked User ID */}
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                  <label className="mb-1.5 block text-xs font-bold text-muted-foreground">
                     Your Anonymous ID
                   </label>
                   <div className="relative">
-                    <input
+                    <Input
                       type="text"
                       readOnly
                       value={profile?.user_id ? `@${profile.user_id}` : ''}
-                      className="w-full cursor-not-allowed rounded-xl border border-zinc-200 bg-zinc-100/80 py-2.5 pl-3.5 pr-10 text-sm text-zinc-500 outline-none dark:border-white/10 dark:bg-[#111318]/70 dark:text-zinc-400"
+                      className="cursor-not-allowed bg-background pr-10 text-muted-foreground"
                     />
-                    <Lock className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+                    <Lock className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                   </div>
                 </div>
 
                 {/* Campus */}
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                  <label className="mb-1.5 block text-xs font-bold text-muted-foreground">
                     Which Campus?
                   </label>
                   <div className="grid grid-cols-3 gap-2">
@@ -401,10 +408,12 @@ export function ProfilePage() {
                           key={c}
                           type="button"
                           onClick={() => setCampus(c)}
-                          className={`min-h-[44px] rounded-xl border px-2 text-xs font-medium transition cursor-pointer ${selected
-                            ? 'border-violet-500 bg-violet-500/12 text-violet-700 dark:bg-violet-500/20 dark:text-violet-300'
-                            : 'border-zinc-200 bg-zinc-50 text-zinc-700 hover:bg-zinc-100 dark:border-white/10 dark:bg-[#111318] dark:text-zinc-300 dark:hover:bg-[#222631]'
-                            }`}
+                          className={cn(
+                            'min-h-[44px] cursor-pointer rounded-base border-2 border-border px-2 text-xs font-bold transition-all',
+                            selected
+                              ? 'bg-main text-main-foreground shadow-shadow-sm'
+                              : 'bg-secondary-background text-foreground hover:bg-background'
+                          )}
                         >
                           {c}
                         </button>
@@ -416,13 +425,13 @@ export function ProfilePage() {
                 {/* Course & Branch */}
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1.5 block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                    <label className="mb-1.5 block text-xs font-bold text-muted-foreground">
                       Which Course?
                     </label>
                     <select
                       value={course}
                       onChange={(e) => setCourse(e.target.value)}
-                      className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 dark:border-white/10 dark:bg-[#111318]"
+                      className="h-10 w-full rounded-base border-2 border-border bg-secondary-background px-3 text-sm font-medium text-foreground outline-none focus:ring-2 focus:ring-ring"
                     >
                       <option value="">Select course</option>
                       {COURSES.map((c) => (
@@ -434,173 +443,173 @@ export function ProfilePage() {
                   </div>
 
                   <div>
-                    <label className="mb-1.5 block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                    <label className="mb-1.5 block text-xs font-bold text-muted-foreground">
                       Which Branch?
                     </label>
-                    <input
+                    <Input
                       type="text"
                       maxLength={80}
                       value={branch}
                       onChange={(e) => setBranch(e.target.value)}
                       placeholder="e.g. CSE"
-                      className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 dark:border-white/10 dark:bg-[#111318]"
                     />
                   </div>
                 </div>
 
                 {/* Batch */}
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                  <label className="mb-1.5 block text-xs font-bold text-muted-foreground">
                     Which Batch?
                   </label>
-                  <input
+                  <Input
                     type="text"
                     maxLength={40}
                     value={batch}
                     onChange={(e) => setBatch(e.target.value)}
                     placeholder="e.g. 2022-2026"
-                    className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 dark:border-white/10 dark:bg-[#111318]"
                   />
                 </div>
 
                 {/* Bio */}
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                  <label className="mb-1.5 block text-xs font-bold text-muted-foreground">
                     Bio
                   </label>
-                  <textarea
+                  <Textarea
                     rows={3}
                     maxLength={300}
                     value={bio}
                     onChange={(e) => setBio(e.target.value)}
                     placeholder="Describe your existence in 150 characters..."
-                    className="w-full resize-none rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 dark:border-white/10 dark:bg-[#111318]"
+                    className="resize-none"
                   />
                 </div>
 
-                <button
+                <Button
                   type="submit"
                   disabled={savingProfile || !hasProfileChanges || !campus}
-                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-violet-600/25 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+                  className="min-h-[44px] w-full"
                 >
                   {savingProfile && <Loader2 className="h-4 w-4 animate-spin" />}
                   Lock it
-                </button>
+                </Button>
               </div>
             </form>
           )}
-        </div>
+        </Card>
 
         {/* Change Password */}
-        <div className="overflow-hidden rounded-2xl border border-zinc-200/90 bg-white shadow-sm dark:border-white/10 dark:bg-[#191c24]">
+        <Card className="overflow-hidden">
           <button
             type="button"
             aria-expanded={isPasswordOpen}
             onClick={() =>
               setOpenGeneralCard((prev) => (prev === 'password' ? null : 'password'))
             }
-            className="flex min-h-[60px] w-full items-center justify-between gap-3 px-5 py-4 text-left transition hover:bg-zinc-50 dark:hover:bg-white/[0.03] cursor-pointer"
+            className="flex min-h-[60px] w-full cursor-pointer items-center justify-between gap-3 px-5 py-4 text-left transition hover:bg-background"
           >
             <div className="min-w-0">
-              <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+              <h2 className="text-base font-extrabold text-foreground">
                 Change Password
               </h2>
-              <p className="mt-0.5 truncate text-xs text-zinc-500 dark:text-zinc-400">
+              <p className="mt-0.5 truncate text-xs font-medium text-muted-foreground">
                 Update your account password
               </p>
             </div>
             <ChevronDown
-              className={`h-4 w-4 shrink-0 text-zinc-400 transition-transform duration-200 ${isPasswordOpen ? 'rotate-180' : ''
-                }`}
+              className={cn(
+                'h-4 w-4 shrink-0 text-foreground transition-transform duration-200',
+                isPasswordOpen && 'rotate-180'
+              )}
             />
           </button>
 
           {isPasswordOpen && (
             <form
               onSubmit={handleChangePassword}
-              className="border-t border-zinc-200/80 px-5 pb-5 pt-4 dark:border-white/10"
+              className="border-t-2 border-border px-5 pb-5 pt-4"
             >
               {passwordError && (
-                <div className="mb-4 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-600 dark:text-rose-400">
+                <div className="mb-4 rounded-base border-2 border-border bg-rose-300 px-3.5 py-2.5 text-xs font-bold text-black">
                   {passwordError}
                 </div>
               )}
               {passwordMessage && (
-                <div className="mb-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-600 dark:text-emerald-400">
+                <div className="mb-4 rounded-base border-2 border-border bg-emerald-300 px-3.5 py-2.5 text-xs font-bold text-black">
                   {passwordMessage}
                 </div>
               )}
 
               <div className="space-y-3.5">
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                  <label className="mb-1.5 block text-xs font-bold text-muted-foreground">
                     Current Password
                   </label>
-                  <input
+                  <Input
                     type="password"
                     required
                     value={currentPassword}
                     onChange={(e) => setCurrentPassword(e.target.value)}
-                    className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 dark:border-white/10 dark:bg-[#111318]"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                  <label className="mb-1.5 block text-xs font-bold text-muted-foreground">
                     New Password
                   </label>
-                  <input
+                  <Input
                     type="password"
                     required
                     minLength={8}
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
-                    className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 dark:border-white/10 dark:bg-[#111318]"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                  <label className="mb-1.5 block text-xs font-bold text-muted-foreground">
                     Confirm New Password
                   </label>
-                  <input
+                  <Input
                     type="password"
                     required
                     minLength={8}
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
-                    className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 dark:border-white/10 dark:bg-[#111318]"
                   />
                 </div>
 
-                <button
+                <Button
                   type="submit"
+                  variant="neutral"
                   disabled={changingPassword || !isPasswordFormFilled}
-                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-zinc-300 bg-zinc-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/10 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200 cursor-pointer"
+                  className="min-h-[44px] w-full bg-foreground text-background"
                 >
                   {changingPassword && <Loader2 className="h-4 w-4 animate-spin" />}
                   Update Password
-                </button>
+                </Button>
               </div>
             </form>
           )}
-        </div>
-      </div >
+        </Card>
+      </div>
     );
   };
 
   const renderSettingsSection = () => (
-    <div className="rounded-2xl border border-zinc-200/90 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-[#191c24]">
-      <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">Set the Vibe</h2>
+    <Card className="p-5">
+      <h2 className="text-base font-extrabold text-foreground">Set the Vibe</h2>
 
       <div className="mt-5 grid grid-cols-2 gap-3">
         <button
           type="button"
           onClick={() => handleSelectTheme('light')}
-          className={`flex min-h-[48px] items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-medium transition cursor-pointer ${theme === 'light'
-            ? 'border-violet-500 bg-violet-500/12 text-violet-700'
-            : 'border-zinc-200 bg-zinc-50 text-zinc-700 hover:bg-zinc-100 dark:border-white/10 dark:bg-[#111318] dark:text-zinc-300 dark:hover:bg-[#222631]'
-            }`}
+          className={cn(
+            'flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-base border-2 border-border px-4 py-3 text-sm font-bold transition-all',
+            theme === 'light'
+              ? 'bg-[#ffdc58] text-black shadow-shadow-sm'
+              : 'bg-secondary-background text-foreground hover:bg-background'
+          )}
         >
           <Sun className="h-4 w-4" />
           Light
@@ -609,35 +618,37 @@ export function ProfilePage() {
         <button
           type="button"
           onClick={() => handleSelectTheme('dark')}
-          className={`flex min-h-[48px] items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-medium transition cursor-pointer ${theme === 'dark'
-            ? 'border-violet-500 bg-violet-500/20 text-violet-300'
-            : 'border-zinc-200 bg-zinc-50 text-zinc-700 hover:bg-zinc-100 dark:border-white/10 dark:bg-[#111318] dark:text-zinc-300'
-            }`}
+          className={cn(
+            'flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-base border-2 border-border px-4 py-3 text-sm font-bold transition-all',
+            theme === 'dark'
+              ? 'bg-main text-main-foreground shadow-shadow-sm'
+              : 'bg-secondary-background text-foreground hover:bg-background'
+          )}
         >
           <Moon className="h-4 w-4" />
           Dark
         </button>
       </div>
-    </div >
+    </Card>
   );
 
   const renderUsersSection = () => (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-zinc-200/90 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-[#191c24]">
+      <Card className="p-4">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+          <h2 className="text-base font-extrabold text-foreground">
             Users ({adminTotal})
           </h2>
         </div>
 
         <div className="relative mt-3">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
-          <input
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
             type="text"
             value={userSearch}
             onChange={(e) => setUserSearch(e.target.value)}
             placeholder="Search @user_id, name, or student ID..."
-            className="w-full rounded-xl border border-zinc-200 bg-zinc-50 py-2.5 pl-10 pr-3.5 text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 dark:border-white/10 dark:bg-[#111318]"
+            className="pl-10"
           />
         </div>
 
@@ -649,32 +660,34 @@ export function ProfilePage() {
                 key={statusKey}
                 type="button"
                 onClick={() => setStatusFilter(statusKey)}
-                className={`min-h-[36px] rounded-full px-3.5 text-xs font-medium capitalize transition cursor-pointer ${active
-                  ? 'bg-violet-600 text-white'
-                  : 'border border-zinc-200 bg-zinc-50 text-zinc-600 hover:bg-zinc-100 dark:border-white/10 dark:bg-[#111318] dark:text-zinc-300'
-                  }`}
+                className={cn(
+                  'min-h-[36px] cursor-pointer rounded-base border-2 border-border px-3.5 text-xs font-bold capitalize transition-all',
+                  active
+                    ? 'bg-main text-main-foreground shadow-shadow-sm'
+                    : 'bg-secondary-background text-foreground hover:bg-background'
+                )}
               >
                 {statusKey}
               </button>
             );
           })}
         </div>
-      </div>
+      </Card>
 
       {usersError && (
-        <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs text-rose-600 dark:text-rose-400">
+        <div className="rounded-base border-2 border-border bg-rose-300 px-4 py-3 text-xs font-bold text-black">
           {usersError}
         </div>
       )}
 
       {loadingUsers ? (
         <div className="flex justify-center py-10">
-          <Loader2 className="h-6 w-6 animate-spin text-violet-500" />
+          <Loader2 className="h-6 w-6 animate-spin text-main" />
         </div>
       ) : adminUsers.length === 0 ? (
-        <div className="rounded-2xl border border-zinc-200/90 bg-white p-8 text-center text-sm text-zinc-500 dark:border-white/10 dark:bg-[#191c24] dark:text-zinc-400">
+        <Card className="p-8 text-center text-sm font-bold text-muted-foreground">
           No users match your filter.
-        </div>
+        </Card>
       ) : (
         <>
           {/* Mobile Cards */}
@@ -682,31 +695,32 @@ export function ProfilePage() {
             {adminUsers.map((u) => {
               const isSelf = u.id === user?.id;
               return (
-                <div
-                  key={u.id}
-                  className="rounded-2xl border border-zinc-200/90 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-[#191c24]"
-                >
+                <Card key={u.id} className="p-4">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                      <p className="truncate text-sm font-extrabold text-foreground">
                         {u.user_id ? `@${u.user_id}` : '(not onboarded)'}
                         {isSelf && (
-                          <span className="ml-1.5 text-xs font-normal text-zinc-500">(You)</span>
+                          <span className="ml-1.5 text-xs font-medium text-muted-foreground">
+                            (You)
+                          </span>
                         )}
                       </p>
-                      <p className="mt-0.5 truncate text-xs text-zinc-600 dark:text-zinc-400">
+                      <p className="mt-0.5 truncate text-xs font-medium text-muted-foreground">
                         {u.full_name || '—'} · {u.student_id || '—'}
                       </p>
-                      <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+                      <p className="mt-0.5 text-xs font-medium text-muted-foreground">
                         {u.campus || 'No campus'} · <span className="capitalize">{u.role}</span>
                       </p>
                     </div>
 
                     <span
-                      className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-medium ${u.is_active
-                        ? 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400'
-                        : 'bg-rose-500/12 text-rose-600 dark:text-rose-400'
-                        }`}
+                      className={cn(
+                        'shrink-0 rounded-base border-2 border-border px-2.5 py-0.5 text-[11px] font-bold',
+                        u.is_active
+                          ? 'bg-emerald-300 text-black'
+                          : 'bg-rose-300 text-black'
+                      )}
                     >
                       {u.is_active ? 'Active' : 'Suspended'}
                     </span>
@@ -717,10 +731,12 @@ export function ProfilePage() {
                       type="button"
                       disabled={isSelf || togglingUserId === u.id}
                       onClick={() => handleToggleSuspend(u)}
-                      className={`min-h-[42px] rounded-xl px-3 text-xs font-semibold transition cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 ${u.is_active
-                        ? 'border border-amber-500/30 bg-amber-500/10 text-amber-700 hover:bg-amber-500/20 dark:text-amber-300'
-                        : 'border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-300'
-                        }`}
+                      className={cn(
+                        'min-h-[42px] cursor-pointer rounded-base border-2 border-border px-3 text-xs font-bold shadow-shadow-sm transition-all hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none disabled:cursor-not-allowed disabled:opacity-50',
+                        u.is_active
+                          ? 'bg-[#ffdc58] text-black'
+                          : 'bg-emerald-300 text-black'
+                      )}
                     >
                       {togglingUserId === u.id
                         ? 'Updating...'
@@ -733,63 +749,65 @@ export function ProfilePage() {
                       type="button"
                       disabled
                       title="Delete account coming soon"
-                      className="inline-flex min-h-[42px] cursor-not-allowed items-center justify-center gap-1.5 rounded-xl border border-zinc-200 bg-zinc-100 px-3 text-xs font-medium text-zinc-400 opacity-60 dark:border-white/10 dark:bg-[#111318] dark:text-zinc-500"
+                      className="inline-flex min-h-[42px] cursor-not-allowed items-center justify-center gap-1.5 rounded-base border-2 border-border bg-background px-3 text-xs font-bold text-muted-foreground opacity-60"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                       Delete
                     </button>
                   </div>
-                </div>
+                </Card>
               );
             })}
           </div>
 
           {/* Desktop Table */}
-          <div className="hidden overflow-hidden rounded-2xl border border-zinc-200/90 bg-white shadow-sm md:block dark:border-white/10 dark:bg-[#191c24]">
+          <Card className="hidden overflow-hidden md:block">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-zinc-200/90 bg-zinc-50/80 text-zinc-500 dark:border-white/10 dark:bg-[#111318]/60 dark:text-zinc-400">
+                <thead className="border-b-2 border-border bg-background text-muted-foreground">
                   <tr>
-                    <th className="px-4 py-3 font-medium">User ID</th>
-                    <th className="px-4 py-3 font-medium">Name</th>
-                    <th className="px-4 py-3 font-medium">Student ID</th>
-                    <th className="px-4 py-3 font-medium">Campus</th>
-                    <th className="px-4 py-3 font-medium">Role</th>
-                    <th className="px-4 py-3 font-medium">Status</th>
-                    <th className="px-4 py-3 text-right font-medium">Actions</th>
+                    <th className="px-4 py-3 font-extrabold">User ID</th>
+                    <th className="px-4 py-3 font-extrabold">Name</th>
+                    <th className="px-4 py-3 font-extrabold">Student ID</th>
+                    <th className="px-4 py-3 font-extrabold">Campus</th>
+                    <th className="px-4 py-3 font-extrabold">Role</th>
+                    <th className="px-4 py-3 font-extrabold">Status</th>
+                    <th className="px-4 py-3 text-right font-extrabold">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-zinc-200/70 dark:divide-white/10">
+                <tbody className="divide-y-2 divide-border/15">
                   {adminUsers.map((u) => {
                     const isSelf = u.id === user?.id;
                     return (
-                      <tr key={u.id} className="hover:bg-zinc-50/60 dark:hover:bg-white/[0.02]">
-                        <td className="px-4 py-3 font-medium text-zinc-900 dark:text-zinc-100">
+                      <tr key={u.id} className="hover:bg-background/60">
+                        <td className="px-4 py-3 font-bold text-foreground">
                           {u.user_id ? `@${u.user_id}` : '—'}
                           {isSelf && (
-                            <span className="ml-1.5 text-[11px] font-normal text-zinc-500">
+                            <span className="ml-1.5 text-[11px] font-medium text-muted-foreground">
                               (You)
                             </span>
                           )}
                         </td>
-                        <td className="px-4 py-3 text-zinc-700 dark:text-zinc-300">
+                        <td className="px-4 py-3 font-medium text-foreground">
                           {u.full_name || '—'}
                         </td>
-                        <td className="px-4 py-3 text-zinc-700 dark:text-zinc-300">
+                        <td className="px-4 py-3 font-medium text-foreground">
                           {u.student_id || '—'}
                         </td>
-                        <td className="px-4 py-3 text-zinc-600 dark:text-zinc-400">
+                        <td className="px-4 py-3 font-medium text-muted-foreground">
                           {u.campus || '—'}
                         </td>
-                        <td className="px-4 py-3 capitalize text-zinc-600 dark:text-zinc-400">
+                        <td className="px-4 py-3 font-medium capitalize text-muted-foreground">
                           {u.role}
                         </td>
                         <td className="px-4 py-3">
                           <span
-                            className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium ${u.is_active
-                              ? 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400'
-                              : 'bg-rose-500/12 text-rose-600 dark:text-rose-400'
-                              }`}
+                            className={cn(
+                              'inline-flex rounded-base border-2 border-border px-2 py-0.5 text-[11px] font-bold',
+                              u.is_active
+                                ? 'bg-emerald-300 text-black'
+                                : 'bg-rose-300 text-black'
+                            )}
                           >
                             {u.is_active ? 'Active' : 'Suspended'}
                           </span>
@@ -800,10 +818,12 @@ export function ProfilePage() {
                               type="button"
                               disabled={isSelf || togglingUserId === u.id}
                               onClick={() => handleToggleSuspend(u)}
-                              className={`rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 ${u.is_active
-                                ? 'border border-amber-500/30 bg-amber-500/10 text-amber-700 hover:bg-amber-500/20 dark:text-amber-300'
-                                : 'border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-300'
-                                }`}
+                              className={cn(
+                                'cursor-pointer rounded-base border-2 border-border px-2.5 py-1.5 text-[11px] font-bold shadow-shadow-sm transition-all hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none disabled:cursor-not-allowed disabled:opacity-50',
+                                u.is_active
+                                  ? 'bg-[#ffdc58] text-black'
+                                  : 'bg-emerald-300 text-black'
+                              )}
                             >
                               {togglingUserId === u.id
                                 ? '...'
@@ -816,7 +836,7 @@ export function ProfilePage() {
                               type="button"
                               disabled
                               title="Delete account coming soon"
-                              className="inline-flex cursor-not-allowed items-center gap-1 rounded-lg border border-zinc-200 bg-zinc-100 px-2.5 py-1.5 text-[11px] font-medium text-zinc-400 opacity-60 dark:border-white/10 dark:bg-[#111318] dark:text-zinc-500"
+                              className="inline-flex cursor-not-allowed items-center gap-1 rounded-base border-2 border-border bg-background px-2.5 py-1.5 text-[11px] font-bold text-muted-foreground opacity-60"
                             >
                               <Trash2 className="h-3 w-3" />
                               Delete
@@ -829,131 +849,137 @@ export function ProfilePage() {
                 </tbody>
               </table>
             </div>
-          </div>
+          </Card>
         </>
       )}
     </div>
   );
 
   return (
-    <div className="min-h-dvh bg-[#eef1f6] text-zinc-900 dark:bg-[#111318] dark:text-zinc-100">
+    <div className="min-h-dvh bg-background text-foreground">
       <Navbar />
 
       <main className="mx-auto max-w-4xl px-4 py-5 pb-12">
         {/* Top Back Navigation */}
         <div className="mb-4 flex items-center justify-between">
           {mobileSection ? (
-            <button
+            <Button
               type="button"
+              variant="neutral"
+              size="sm"
               onClick={() => setMobileSection(null)}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-2 text-sm font-medium text-zinc-700 transition hover:bg-zinc-200/70 md:hidden dark:text-zinc-300 dark:hover:bg-white/10 cursor-pointer"
+              className="md:hidden"
             >
               <ArrowLeft className="h-4 w-4" />
               Back to Profile
-            </button>
+            </Button>
           ) : (
-            <button
+            <Button
               type="button"
+              variant="neutral"
+              size="sm"
               onClick={() => navigate('/home')}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-2 text-sm font-medium text-zinc-700 transition hover:bg-zinc-200/70 dark:text-zinc-300 dark:hover:bg-white/10 cursor-pointer"
             >
               <ArrowLeft className="h-4 w-4" />
               Back to chaos
-            </button>
+            </Button>
           )}
 
           {mobileSection && (
-            <button
+            <Button
               type="button"
+              variant="neutral"
+              size="sm"
               onClick={() => navigate('/home')}
-              className="hidden min-h-[40px] items-center gap-1.5 rounded-full px-2 text-sm font-medium text-zinc-700 transition hover:bg-zinc-200/70 md:inline-flex dark:text-zinc-300 dark:hover:bg-white/10 cursor-pointer"
+              className="hidden md:inline-flex"
             >
               <ArrowLeft className="h-4 w-4" />
               Back to chaos
-            </button>
+            </Button>
           )}
         </div>
 
         {loadingProfile ? (
           <div className="flex justify-center py-20">
-            <Loader2 className="h-7 w-7 animate-spin text-violet-500" />
+            <Loader2 className="h-7 w-7 animate-spin text-main" />
           </div>
         ) : profileError ? (
-          <div className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-6 text-center text-sm text-rose-600 dark:text-rose-400">
+          <Card className="bg-rose-300 p-6 text-center text-sm font-bold text-black">
             {profileError}
-          </div>
+          </Card>
         ) : (
           <>
-            {/* Profile Header (Always shown on desktop; shown on mobile root view) */}
-            <div className={`${mobileSection ? 'hidden md:block' : 'block'} mb-6 text-center`}>
+            {/* Profile Header */}
+            <div className={cn(mobileSection ? 'hidden md:block' : 'block', 'mb-6 text-center')}>
               <IncognitoAvatar />
               <div className="mt-3 flex items-center justify-center">
-                <button
+                <Button
                   type="button"
+                  variant="neutral"
+                  size="sm"
                   onClick={handleCopyUserId}
-                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-zinc-200/90 bg-white px-3.5 py-1 text-sm font-semibold text-zinc-900 shadow-sm transition hover:bg-zinc-50 dark:border-white/10 dark:bg-[#191c24] dark:text-zinc-100 dark:hover:bg-[#222631] cursor-pointer"
                 >
                   <span>@{profile?.user_id || 'anonymous'}</span>
                   {copiedHandle ? (
                     <Check className="h-3.5 w-3.5 text-emerald-500" />
                   ) : (
-                    <Copy className="h-3.5 w-3.5 text-zinc-400" />
+                    <Copy className="h-3.5 w-3.5 text-muted-foreground" />
                   )}
-                </button>
+                </Button>
               </div>
               {copiedHandle && (
-                <p className="mt-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                <p className="mt-1.5 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
                   Copied to clipboard
                 </p>
               )}
             </div>
 
-            {/* Mobile Menu List (shown when no sub-section is open) */}
+            {/* Mobile Menu List */}
             {!mobileSection && (
-              <div className="overflow-hidden rounded-2xl border border-zinc-200/90 bg-white shadow-sm md:hidden dark:border-white/10 dark:bg-[#191c24]">
+              <Card className="overflow-hidden md:hidden">
                 <button
                   type="button"
                   onClick={() => openSection('general')}
-                  className="flex min-h-[56px] w-full items-center justify-between px-4 py-3.5 text-left transition hover:bg-zinc-50 dark:hover:bg-white/[0.03] cursor-pointer"
+                  className="flex min-h-[56px] w-full cursor-pointer items-center justify-between px-4 py-3.5 text-left transition hover:bg-background"
                 >
-                  <span className="flex items-center gap-3 text-sm font-medium">
-                    <UserIcon className="h-4 w-4 text-violet-500" />
+                  <span className="flex items-center gap-3 text-sm font-bold">
+                    <UserIcon className="h-4 w-4 text-main" />
                     General
                   </span>
-                  <ChevronRight className="h-4 w-4 text-zinc-400" />
+                  <ChevronRight className="h-4 w-4 text-foreground" />
                 </button>
 
-                <div className="h-px bg-zinc-200/80 dark:bg-white/10" />
+                <div className="h-[2px] bg-border" />
 
                 <button
                   type="button"
                   onClick={() => openSection('settings')}
-                  className="flex min-h-[56px] w-full items-center justify-between px-4 py-3.5 text-left transition hover:bg-zinc-50 dark:hover:bg-white/[0.03] cursor-pointer"
+                  className="flex min-h-[56px] w-full cursor-pointer items-center justify-between px-4 py-3.5 text-left transition hover:bg-background"
                 >
-                  <span className="flex items-center gap-3 text-sm font-medium">
-                    <Settings className="h-4 w-4 text-violet-500" />
+                  <span className="flex items-center gap-3 text-sm font-bold">
+                    <Settings className="h-4 w-4 text-main" />
                     Control Room
                   </span>
-                  <ChevronRight className="h-4 w-4 text-zinc-400" />
+                  <ChevronRight className="h-4 w-4 text-foreground" />
                 </button>
 
                 {isAdmin && (
                   <>
-                    <div className="h-px bg-zinc-200/80 dark:bg-white/10" />
+                    <div className="h-[2px] bg-border" />
                     <button
                       type="button"
                       onClick={() => openSection('users')}
-                      className="flex min-h-[56px] w-full items-center justify-between px-4 py-3.5 text-left transition hover:bg-zinc-50 dark:hover:bg-white/[0.03] cursor-pointer"
+                      className="flex min-h-[56px] w-full cursor-pointer items-center justify-between px-4 py-3.5 text-left transition hover:bg-background"
                     >
-                      <span className="flex items-center gap-3 text-sm font-medium">
-                        <Shield className="h-4 w-4 text-violet-500" />
+                      <span className="flex items-center gap-3 text-sm font-bold">
+                        <Shield className="h-4 w-4 text-main" />
                         Users
                       </span>
-                      <ChevronRight className="h-4 w-4 text-zinc-400" />
+                      <ChevronRight className="h-4 w-4 text-foreground" />
                     </button>
                   </>
                 )}
-              </div>
+              </Card>
             )}
 
             {/* Mobile Active Sub-view */}
@@ -968,45 +994,53 @@ export function ProfilePage() {
             {/* Desktop Split Layout */}
             <div className="hidden gap-6 md:grid md:grid-cols-[220px_1fr]">
               <aside>
-                <nav className="space-y-1 rounded-2xl border border-zinc-200/90 bg-white p-2 shadow-sm dark:border-white/10 dark:bg-[#191c24]">
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('general')}
-                    className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition cursor-pointer ${activeTab === 'general'
-                      ? 'bg-violet-500/12 text-violet-600 dark:bg-violet-500/15 dark:text-violet-400'
-                      : 'text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-[#222631]'
-                      }`}
-                  >
-                    <UserIcon className="h-4 w-4" />
-                    General
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('settings')}
-                    className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition cursor-pointer ${activeTab === 'settings'
-                      ? 'bg-violet-500/12 text-violet-600 dark:bg-violet-500/15 dark:text-violet-400'
-                      : 'text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-[#222631]'
-                      }`}
-                  >
-                    <Settings className="h-4 w-4" />
-                    Control Room
-                  </button>
-
-                  {isAdmin && (
+                <Card className="p-2">
+                  <nav className="space-y-1.5">
                     <button
                       type="button"
-                      onClick={() => setActiveTab('users')}
-                      className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition cursor-pointer ${activeTab === 'users'
-                        ? 'bg-violet-500/12 text-violet-600 dark:bg-violet-500/15 dark:text-violet-400'
-                        : 'text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-[#222631]'
-                        }`}
+                      onClick={() => setActiveTab('general')}
+                      className={cn(
+                        'flex w-full cursor-pointer items-center gap-3 rounded-base border-2 px-3 py-2.5 text-sm font-bold transition-all',
+                        activeTab === 'general'
+                          ? 'border-border bg-main text-main-foreground shadow-shadow-sm'
+                          : 'border-transparent text-foreground hover:border-border hover:bg-background'
+                      )}
                     >
-                      <Users className="h-4 w-4" />
-                      Users
+                      <UserIcon className="h-4 w-4" />
+                      General
                     </button>
-                  )}
-                </nav>
+
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('settings')}
+                      className={cn(
+                        'flex w-full cursor-pointer items-center gap-3 rounded-base border-2 px-3 py-2.5 text-sm font-bold transition-all',
+                        activeTab === 'settings'
+                          ? 'border-border bg-main text-main-foreground shadow-shadow-sm'
+                          : 'border-transparent text-foreground hover:border-border hover:bg-background'
+                      )}
+                    >
+                      <Settings className="h-4 w-4" />
+                      Control Room
+                    </button>
+
+                    {isAdmin && (
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('users')}
+                        className={cn(
+                          'flex w-full cursor-pointer items-center gap-3 rounded-base border-2 px-3 py-2.5 text-sm font-bold transition-all',
+                          activeTab === 'users'
+                            ? 'border-border bg-main text-main-foreground shadow-shadow-sm'
+                            : 'border-transparent text-foreground hover:border-border hover:bg-background'
+                        )}
+                      >
+                        <Users className="h-4 w-4" />
+                        Users
+                      </button>
+                    )}
+                  </nav>
+                </Card>
               </aside>
 
               <section>
@@ -1036,7 +1070,7 @@ export function ProfilePage() {
               times: [0, 0.12, 0.82, 1],
               ease: 'linear',
             }}
-            className="pointer-events-none fixed bottom-8 left-1/2 z-50 w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-2xl border border-violet-500/40 bg-white px-6 py-3.5 text-center text-sm font-semibold text-zinc-900 shadow-xl shadow-violet-600/15 sm:text-base dark:border-violet-400/40 dark:bg-[#191c24] dark:text-zinc-100 dark:shadow-violet-500/20"
+            className="pointer-events-none fixed bottom-8 left-1/2 z-50 w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-base border-2 border-border bg-[#ffdc58] px-6 py-3.5 text-center text-sm font-extrabold text-black shadow-shadow sm:text-base"
           >
             {themeToast.message}
           </motion.div>
